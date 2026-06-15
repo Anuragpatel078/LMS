@@ -22,7 +22,7 @@ const Navbar = () => {
         <div className='flex items-center gap-5'>
          { user && 
           <>
-          <button onClick={()=>{navigate('/eduactor')}}>{isEducator?'educator Dashboard':'Become Educator'}</button> |
+          <button onClick={()=>{navigate('/educator')}}>{isEducator?'educator Dashboard':'Become Educator'}</button> |
           <Link to='/my-enrollments'> My Enrollments</Link>
           </>
           }
@@ -38,7 +38,7 @@ const Navbar = () => {
           <>
 
          | 
-         <button onClick={()=>{navigate('/eduactor')}}>{isEducator?'educator Dashboard':'Become Educator'}</button> 
+         <button onClick={()=>{navigate('/educator')}}>{isEducator?'educator Dashboard':'Become Educator'}</button> 
           <Link to='/my-enrollments'> My Enrollments</Link>
           </>
           }

@@ -1,23 +1,20 @@
-import {createContext, useEffect, useState} from "react";
+import { createContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { dummyCourses } from "../assets/assets";
 import humanizeDuration from "humanize-duration";
 
-export const AppContext=createContext()
+export const AppContext = createContext();
 
 export const AppContextProvider=(props)=>{
  const currency=import.meta.env.VITE_CURRENCY
  const navigate=useNavigate()
 
- const [allCourses,setAllCourses]=useState([])
+ const [allCourses]=useState(dummyCourses)
   const [isEducator,setIsEducator]=useState([true])
-  const [enrolledCourses,setEnrolledCourses]=useState([])
+  const [enrolledCourses]=useState(dummyCourses)
+  
 
 
- //fetch all courses
- const fetchAllCourses=async()=>{
-  setAllCourses(dummyCourses)
- }
 //function to calculate average rating of course
 const calculateRating=(course)=>{
  if(course.courseRatings.length===0){
@@ -58,13 +55,6 @@ const calculateNoOfLectures=(course)=>{
 
 }
 
-//fetch user Enrolled Courses
-
-
- useEffect(()=>{
-  fetchAllCourses()
- },[])
-
  const value={
   currency,
   allCourses,
@@ -73,7 +63,8 @@ const calculateNoOfLectures=(course)=>{
   isEducator,setIsEducator,
   calculateNoOfLectures,
   calculateChapterTime,
-  calculateCourseDuration
+  calculateCourseDuration,
+  enrolledCourses,
   
  }
  return (
