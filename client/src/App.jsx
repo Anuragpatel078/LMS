@@ -6,7 +6,7 @@ import Player from './pages/student/Player'
 import CourseDetails from './pages/student/CourseDetails'
 import Loading from './components/student/Loading'
 import Educator from './pages/educator/Educator'
-import Dashboard from './pages/educator/dashboard'
+import Dashboard from './pages/educator/Dashboard'
 import AddCourse from './pages/educator/AddCourse'
 import MyCourses from './pages/educator/MyCourse'
 import StudentsEnrolled from './pages/educator/StudentsEnrolled'
@@ -30,7 +30,7 @@ const App = () => {
         <Route path='/loading/:path' element={<Loading/>}/>
 
         <Route path='/educator' element={<Educator/>}>
-          <Route path='educator' element={<Dashboard/>}/>
+          <Route index element={<Dashboard/>}/>
           <Route path='add-course' element={<AddCourse/>}/>
           <Route path='my-course' element={<MyCourses/>}/>
           <Route path='student-enrolled' element={<StudentsEnrolled/>}/>
