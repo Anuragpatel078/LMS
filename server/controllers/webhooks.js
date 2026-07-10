@@ -1,11 +1,11 @@
-import {webhook} from "svix"
+import {Webhook} from "svix"
 import User from "../models/User.js"
 
 //Api controller function to Manage clerk User with database
 
 export const clerkWebhooks=async(req,res)=>{
  try{
-  const whook =new webhook(process.env.CLERK_WEBHOOK_SECRECT)
+  const whook =new Webhook(process.env.CLERK_WEBHOOK_SECRET)
   await whook.verify(JSON.stringify(req.body),{
    "svix-id":req.headers["svix-id"],
    "svix-timestamp":req.headers["svix-timestamp"],
@@ -26,7 +26,7 @@ export const clerkWebhooks=async(req,res)=>{
    }
    case 'user.updated':{
     const userData={
-     email:data.email_address[0].email_address,
+     email:data.email_addresses[0].email_address,
      name:data.first_name+" "+data.last_name,
      imageUrl:data.image_url,
     }
@@ -35,7 +35,7 @@ export const clerkWebhooks=async(req,res)=>{
     break;
    }
    case 'user.deleted':{
-      await User.findByIdAndUpdate(data.id)
+      await User.findByIdAndDelete(data.id)
       res.json({})
       break;
    }
