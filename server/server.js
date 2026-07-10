@@ -4,6 +4,7 @@ import 'dotenv/config'
 import connectDB from './configs/mongodb.js'
 import { clerkWebhooks } from './controllers/webhooks.js'
 import { clerkMiddleware } from '@clerk/express'
+import educatorRouter from './routes/educatorRoutes.js'
 
 //initialize Express
 const app=express()
