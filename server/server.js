@@ -18,18 +18,8 @@ await connectCloudinary()
 
 //middlewares
 app.use(cors())
+app.use(express.json())
 app.use(clerkMiddleware())
-
-// Database connection middleware
-app.use(async (req, res, next) => {
- try {
-  await connectDB()
-  next()
- } catch (error) {
-  console.error("Database connection failed:", error)
-  res.status(500).json({ success: false, message: "Database connection failed", error: error.message })
- }
-})
 
 //Routes
 app.get('/',(req,res)=>res.send("API working"))
