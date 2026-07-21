@@ -1,9 +1,14 @@
-import React,{useState,useEffect,useRef} from 'react'
+import {useContext,useState,useEffect,useRef} from 'react'
 import uniqid from 'uniqid'
 import Quill from 'quill'
+import axios from 'axios'
 import { assets } from '../../assets/assets';
+import { AppContext } from '../../context/AppContext';
+import { toast } from 'react-toastify';
 
 const AddCourse = () => {
+  const {backendUrl,getToken}=useContext(AppContext)
+
   const quillRef=useRef(null);
   const editorRef=useRef(null);
 
@@ -20,9 +25,7 @@ const AddCourse = () => {
     lectureDuration:'',
     lectureUrl:'',
     isPreviewFree:false,
-
-  }
-)
+  });
 
 const handleChapter=(action,chapterId)=>{
   if(action==='add'){
@@ -38,7 +41,7 @@ const handleChapter=(action,chapterId)=>{
       setChapters([...chapters,newChapter]);
     }
   } else if(action==='remove'){
-    setChapters(chapters.filter((chapter)=>chapter.chapterId!=chapterId));
+    setChapters(chapters.filter((chapter)=>chapter.chapterId!==chapterId));
   }
   else if(action==='toggle'){
     setChapters(
@@ -86,7 +89,50 @@ const addLecture=()=>{
   });
 };
 const handleSubmit=async(e)=>{
-  e.preventDefault()
+  try{
+    e.preventDefault()
+    if(!image){
+      toast.error('thumbnail not selected')
+      return
+    }
+    const courseData={
+      courseTitle,
+      courseDescription:quillRef.current.root.innerHTML,
+      coursePrice:Number(coursePrice),
+      discount:Number(discount),
+      courseContent:chapters,
+    }
+    const formData=new FormData()
+    formData.append('courseData',JSON.stringify(courseData))
+    formData.append('image',image)
+
+    const token=await getToken()
+    if(!token){
+      return toast.error('Authentication required. Please log in.')
+    }
+    const {data}=await axios.post(backendUrl+'/api/educator/add-course',formData,{headers:{Authorization:`Bearer ${token}`}})
+    if(data.success){
+      toast.success(data.message)
+      setCourseTitle('')
+      setCoursePrice(0)
+      setDiscount(0)
+      setImage(null)
+      setChapters([])
+      quillRef.current.root.innerHTML=""
+    }
+    else{
+      toast.error(data.message)
+    }
+  }
+  catch(error){
+    if(error.response?.status === 401){
+      toast.error('Session expired. Please log in again')
+    } else if(error.response?.status === 403){
+      toast.error('You need educator access to add courses')
+    } else {
+      toast.error(error.message || 'Failed to add course')
+    }
+  }
 };
 useEffect(()=>{
   //initiate Quill only once
