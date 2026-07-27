@@ -1,4 +1,4 @@
-import { clerkClient } from '@clerk/express'
+import { clerkClient, getAuth } from '@clerk/express'
 import Course from '../models/Course.js'
 import Purchase from '../models/purchase.js'
 import User from '../models/User.js'
@@ -7,7 +7,11 @@ import { v2 as cloudinary } from 'cloudinary'
 // update role to educator
 export const updateRoleToEducator = async (req, res) => {
   try {
-    const userId = req.auth.userId
+    const { userId } = getAuth(req)
+    console.log('updateRoleToEducator: userId is', userId)
+    if (!userId) {
+      return res.json({ success: false, message: 'User ID is missing from request. Please log in again.' })
+    }
     await clerkClient.users.updateUserMetadata(userId, {
       publicMetadata: {
         role: 'educator',
@@ -24,7 +28,7 @@ export const addCourse = async (req, res) => {
   try {
     const { courseData } = req.body
     const imageFile = req.file
-    const educatorId = req.auth.userId
+    const { userId: educatorId } = getAuth(req)
 
     if (!imageFile) {
       return res.json({ success: false, message: 'thumbnail not attached' })
@@ -46,7 +50,7 @@ export const addCourse = async (req, res) => {
 // Get Educator Courses
 export const getEducatorCourses = async (req, res) => {
   try {
-    const educatorId = req.auth.userId
+    const { userId: educatorId } = getAuth(req)
     const courses = await Course.find({ educator: educatorId })
     res.json({ success: true, courses })
   } catch (error) {
@@ -57,7 +61,7 @@ export const getEducatorCourses = async (req, res) => {
 // Get Educator Dashboard Data (total earning, enrolled students, number of courses)
 export const educatorDashboardData = async (req, res) => {
   try {
-    const educatorId = req.auth.userId
+    const { userId: educatorId } = getAuth(req)
     const courses = await Course.find({ educator: educatorId })
     const totalCourses = courses.length
     const courseIds = courses.map((course) => course._id)
@@ -101,7 +105,7 @@ export const educatorDashboardData = async (req, res) => {
 // get enrolled students Data with purchase Data
 export const getEnrolledStudentsData = async (req, res) => {
   try {
-    const educatorId = req.auth.userId
+    const { userId: educatorId } = getAuth(req)
     const courses = await Course.find({ educator: educatorId })
     const courseIds = courses.map((course) => course._id)
 

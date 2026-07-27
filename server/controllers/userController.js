@@ -1,3 +1,4 @@
+import { getAuth } from '@clerk/express'
 import User from '../models/User.js'
 import Purchase from '../models/purchase.js'
 import Course from '../models/Course.js'
@@ -8,7 +9,7 @@ const stripeInstance = new Stripe(process.env.STRIPE_SECRET_KEY)
 
 export const getUserData = async (req, res) => {
   try {
-    const userId = req.auth?.userId
+    const { userId } = getAuth(req)
     if (!userId) {
       return res.status(401).json({ success: false, message: 'Unauthorized' })
     }
@@ -26,7 +27,7 @@ export const getUserData = async (req, res) => {
 
 export const userEnrolledCourses = async (req, res) => {
   try {
-    const userId = req.auth?.userId
+    const { userId } = getAuth(req)
     if (!userId) {
       return res.status(401).json({ success: false, message: 'Unauthorized' })
     }
@@ -41,7 +42,7 @@ export const userEnrolledCourses = async (req, res) => {
 export const purchaseCourse = async (req, res) => {
   try {
     const { courseId } = req.body
-    const userId = req.auth?.userId
+    const { userId } = getAuth(req)
     const origin = req.headers.origin || process.env.CLIENT_URL || 'http://localhost:5173'
 
     if (!userId || !courseId) {
@@ -99,7 +100,7 @@ export const purchaseCourse = async (req, res) => {
 
 export const updateUserCourseProgress = async (req, res) => {
   try {
-    const userId = req.auth?.userId
+    const { userId } = getAuth(req)
     const { courseId, lectureId } = req.body
 
     if (!userId || !courseId || !lectureId) {
@@ -131,7 +132,7 @@ export const updateUserCourseProgress = async (req, res) => {
 
 export const getUserCourseProgress = async (req, res) => {
   try {
-    const userId = req.auth?.userId
+    const { userId } = getAuth(req)
     const { courseId } = req.body
 
     if (!userId || !courseId) {
@@ -147,7 +148,7 @@ export const getUserCourseProgress = async (req, res) => {
 
 export const addUserRating = async (req, res) => {
   try {
-    const userId = req.auth?.userId
+    const { userId } = getAuth(req)
     const { courseId, rating } = req.body
 
     if (!courseId || !userId || !rating || rating < 1 || rating > 5) {

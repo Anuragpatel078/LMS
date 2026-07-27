@@ -1,9 +1,9 @@
-import { clerkClient } from '@clerk/express'
+import { clerkClient, getAuth } from '@clerk/express'
 
 // Middleware (protect Educator Routes)
 const protectEducator = async (req, res, next) => {
   try {
-    const userId = req.auth.userId
+    const { userId } = getAuth(req)
     const response = await clerkClient.users.getUser(userId)
 
     if (response.publicMetadata.role !== 'educator') {

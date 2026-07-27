@@ -1,4 +1,4 @@
-import { useContext,useState,useEffect } from 'react'
+import { useContext,useState,useEffect,useCallback } from 'react'
 import {useParams} from 'react-router-dom'
 import {AppContext} from '../../context/AppContext'
 import Loading from '../../components/student/Loading'
@@ -8,7 +8,6 @@ import Footer from '../../components/student/Footer'
 import YouTube from 'react-youtube'
 import { toast } from 'react-toastify'
 import axios from 'axios'
-import { useAuth } from '@clerk/clerk-react'
 
 
 const CourseDetails = () => {
@@ -21,7 +20,7 @@ const CourseDetails = () => {
 
   const {calculateRating,calculateNoOfLectures,calculateCourseDuration,calculateChapterTime,currency,backendUrl,userData,getToken}=useContext(AppContext)
 
-  const fetchCourseData=async()=>{
+  const fetchCourseData=useCallback(async()=>{
    try{ 
     const {data}=await axios.get(backendUrl+'/api/course/'+id)
     if(data.success){
@@ -35,7 +34,7 @@ const CourseDetails = () => {
     toast.error(error.message)
 
    }
-  }
+  }, [backendUrl, id])
   const enrollCourse=async()=>{
     try{
       if(!userData){
@@ -65,25 +64,9 @@ const CourseDetails = () => {
       }
     }
   }
-
-      const {data}=await axios.post(backendUrl+'/api/user/purchase',{courseId:courseData._id},{headers:{Authorization:`Bearer ${token}`}})
-      if(data.success){
-        const {session_url}=data
-        window.location.replace(session_url)
-      }
-      else{
-        toast.error(data.message)
-      }
-
-    }
-    catch(error){
-      toast.error(error.message)
-
-    }
-  }
   useEffect(()=>{
     fetchCourseData()
-  },[])
+  },[fetchCourseData])
 
    useEffect(()=>{
     if(userData && courseData){
@@ -205,7 +188,7 @@ const CourseDetails = () => {
         <p>{calculateNoOfLectures(courseData)} lessons</p>
       </div>
     </div>
-    <button onCLick={enrollCourse} className='md:mt-6 mt-4 w-full py-3 rounded bg-blue-600 text-white font medium'>{isAlreadyEnrolled?'Already Enrolled':'Enroll Now'}</button>
+    <button onClick={enrollCourse} className='md:mt-6 mt-4 w-full py-3 rounded bg-blue-600 text-white font medium'>{isAlreadyEnrolled?'Already Enrolled':'Enroll Now'}</button>
 
     <div className='pt-6'>
       <p className='md:text-xl text-lg font-medium text-gray-800'>What's in the course?</p>
