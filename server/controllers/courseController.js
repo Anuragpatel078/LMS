@@ -20,6 +20,9 @@ export const getCourseId = async (req, res) => {
 
   try {
     const courseData = await Course.findById(id).populate({ path: 'educator' });
+    if (!courseData) {
+      return res.status(404).json({ success: false, message: 'Course not found' })
+    }
 
     // remove lectureUrl if isPreviewFree is false
     courseData.courseContent.forEach((chapter) => {

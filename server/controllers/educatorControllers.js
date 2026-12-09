@@ -8,9 +8,8 @@ import { v2 as cloudinary } from 'cloudinary'
 export const updateRoleToEducator = async (req, res) => {
   try {
     const { userId } = getAuth(req)
-    console.log('updateRoleToEducator: userId is', userId)
     if (!userId) {
-      return res.json({ success: false, message: 'User ID is missing from request. Please log in again.' })
+      return res.status(401).json({ success: false, message: 'User ID is missing from request. Please log in again.' })
     }
     await clerkClient.users.updateUserMetadata(userId, {
       publicMetadata: {

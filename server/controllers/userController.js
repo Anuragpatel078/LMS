@@ -5,7 +5,12 @@ import Course from '../models/Course.js'
 import { CourseProgress } from '../models/CourseProgress.js'
 import Stripe from 'stripe'
 
-const stripeInstance = new Stripe(process.env.STRIPE_SECRET_KEY)
+const getStripe = () => {
+  if (!process.env.STRIPE_SECRET_KEY) {
+    throw new Error('STRIPE_SECRET_KEY is not configured')
+  }
+  return new Stripe(process.env.STRIPE_SECRET_KEY)
+}
 
 export const getUserData = async (req, res) => {
   try {
@@ -71,7 +76,7 @@ export const purchaseCourse = async (req, res) => {
     })
 
     const currency = (process.env.CURRENCY || 'USD').toLowerCase()
-    const session = await stripeInstance.checkout.sessions.create({
+    const session = await getStripe().checkout.sessions.create({
       success_url: `${origin}/my-enrollments`,
       cancel_url: `${origin}/`,
       line_items: [
